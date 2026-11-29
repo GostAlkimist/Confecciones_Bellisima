@@ -10,6 +10,13 @@ Profesor: Juan David Peláez León, PhD. Entrega: 1 de diciembre de 2026.
 - `Trabajo_Final_Confecciones_Bellisima_12.docx`: documento escrito. Diagnóstico de la profesionalización de la empresa familiar Confecciones Bellísima (Fajas Bellísima, Cali) y propuesta de mejora en siete hilos.
 - `presentacion/index.html`: presentación interactiva de la sustentación. Se abre en cualquier navegador; debe quedar junto a `logro.jpg`.
 
+## Ver la presentación en línea
+
+Con GitHub Pages activado, la presentación queda en:
+**https://gostalkimist.github.io/Confecciones_Bellisima/**
+
+Para activarlo (una sola vez): **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**. La página tarda uno o dos minutos en publicarse.
+
 ## Uso de la presentación
 
 - Flechas, barra espaciadora o presentador inalámbrico: avanzar y retroceder.
