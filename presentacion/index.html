@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sustentación Confecciones Bellísima 2.0</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..800&family=DM+Sans:wght@400;600;700&display=swap">
+<style>
+/* VOICE: sustentación académica, cálida y sobria
+   IDEA: un taller de confección: costuras punteadas, carretes, aguja e hilo
+   PICTURE: cada diapositiva a 1920x1080, escalada a la ventana
+   COLOUR and TYPE: ciruela, rosa y papel; EB Garamond y DM Sans
+   LAYOUT: escenario centrado, barra de control flotante, panel de notas */
+html,body{margin:0;height:100%;background:#1B1119;overflow:hidden}
+#wrap{position:fixed;left:0;right:0;top:0;bottom:68px;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;background:#FAF6F2}
+#stage>section.slide{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;display:none}
+#stage>section.slide.on{display:flex}
+.fragment{transition:opacity .35s ease}
+.seam,.needle{pointer-events:none}
+a.go{color:inherit;text-decoration:underline;text-decoration-color:#C98AA6;text-underline-offset:4px;cursor:pointer}
+a.go:hover{text-decoration-color:#9C3B64;color:#9C3B64}
+table.dk a.go:hover{color:#FBF3F6}
+a.spool.go{text-decoration:none;cursor:pointer;border-radius:16px;padding:6px 0}
+a.spool.go:hover{opacity:1;background:#F1E6EA}
+a.spool.go:focus-visible, a.go:focus-visible, #bar button:focus-visible{outline:3px solid #9C3B64;outline-offset:4px}
+#bar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(43,27,42,.92);color:#F3E9EE;padding:6px 8px;border-radius:999px;font:600 15px/1 'DM Sans',Arial,sans-serif;transition:opacity .3s;z-index:5}
+#bar.idle{opacity:.35}
+#bar button{all:unset;cursor:pointer;min-width:44px;height:44px;padding:0 14px;border-radius:999px;display:grid;place-items:center;box-sizing:border-box}
+#bar button:hover{background:rgba(255,255,255,.12)}
+#count{padding:0 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#notes{position:fixed;left:16px;right:16px;bottom:76px;max-height:40vh;overflow:auto;background:#FFFDFB;color:#2B1B2A;border-radius:16px;padding:18px 22px;font:16px/1.5 'DM Sans',Arial,sans-serif;white-space:pre-wrap;box-shadow:0 12px 40px rgba(0,0,0,.3);display:none;z-index:4}
+#notes.show{display:block}
+#notes b{display:block;color:#9C3B64;margin-bottom:6px}
+#progress{position:fixed;left:0;top:0;height:4px;background:#C98AA6;transition:width .3s;z-index:5}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{
+  --ink:#2B1B2A; --body:#4F4250; --paper:#FAF6F2; --tint:#F1E6EA; --line:#D9C6CF;
+  --accent:#9C3B64; --accent-soft:#E9D3DD; --gold:#B07A2A; --light-on-dark:#E9DDE3;
+}
+section{padding:128px; background:var(--paper); color:var(--body); font-family:'DM Sans', Arial, sans-serif; font-size:30px; line-height:1.35; display:flex; flex-direction:column; gap:36px;}
+section.dark{background:var(--ink); color:var(--light-on-dark);}
+section.accent{background:var(--accent); color:#FBF3F6;}
+h1,h2,h3{font-family:'EB Garamond', Georgia, serif; color:var(--ink); margin:0; font-weight:600; line-height:1.08;}
+section.dark h1, section.dark h2, section.dark h3, section.accent h1, section.accent h2, section.accent h3{color:#FBF3F6;}
+h1{font-size:120px;}
+h2{font-size:64px;}
+h3{font-size:40px;}
+p{margin:0;}
+.eyebrow{font-size:24px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent);}
+section.dark .eyebrow{color:#E3A9C1;}
+section.accent .eyebrow{color:#FBE3EC;}
+.lead{font-size:36px; color:var(--body); max-width:1500px;}
+section.dark .lead{color:var(--light-on-dark);}
+.small{font-size:24px;}
+.head{display:flex; flex-direction:column; gap:16px;}
+
+/* cover */
+.cover-title{font-size:132px;}
+.cover-sub{font-size:40px; color:#E9DDE3; max-width:1300px; font-family:'EB Garamond', Georgia, serif; font-style:italic;}
+.team{display:flex; gap:48px; flex-wrap:wrap; font-size:26px; color:#E9DDE3;}
+.team b{color:#FBF3F6; display:block; font-size:28px;}
+.cover-foot{font-size:24px; color:#CDB7C3;}
+.spacer{flex:1;}
+
+/* stats */
+.stats{display:flex; gap:32px;}
+.stat{flex:1; background:var(--tint); border-radius:20px; padding:32px 36px; display:flex; flex-direction:column; gap:8px;}
+.stat .num{font-family:'EB Garamond', Georgia, serif; font-size:88px; font-weight:700; color:var(--accent); line-height:1;}
+.stat .lbl{font-size:26px; color:var(--body);}
+
+/* timeline */
+.timeline{display:flex; gap:0; border-top:4px solid var(--accent);}
+.tl{flex:1; padding:24px 24px 0 0; display:flex; flex-direction:column; gap:8px;}
+.tl .yr{font-family:'EB Garamond', Georgia, serif; font-size:44px; font-weight:700; color:var(--ink);}
+.tl .tx{font-size:24px; color:var(--body);}
+
+/* cards */
+.cards{display:grid; grid-template-columns:repeat(2,1fr); gap:28px;}
+.cards.three{grid-template-columns:repeat(3,1fr);}
+.cards.four{grid-template-columns:repeat(4,1fr);}
+.card{background:#FFFFFF00; border:2px solid var(--line); border-radius:20px; padding:32px; display:flex; flex-direction:column; gap:14px; background-color:#FFFDFB;}
+.card h3{font-size:36px;}
+.card .tag{font-size:24px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:0.08em;}
+.card p{font-size:26px; color:var(--body);}
+.card.fill{background-color:var(--tint); border-color:var(--tint);}
+.band{background:var(--ink); color:#F3E9EE; border-radius:20px; padding:28px 36px; font-size:28px;}
+.band b{color:#F5C6DA;}
+
+/* fragments */
+.fragment{opacity:0.12;}
+.fragment.visible{opacity:1;}
+
+/* tables */
+table{border-collapse:collapse; width:100%; font-size:24px;}
+th{font-family:'DM Sans', Arial, sans-serif; text-align:left; font-size:24px; font-weight:700; color:#FBF3F6; background:var(--ink); padding:12px 16px;}
+td{padding:10px 16px; border-bottom:2px solid var(--line); color:var(--body); line-height:1.25; vertical-align:top;}
+td b{color:var(--ink);}
+.hilo{color:var(--accent); font-weight:700;}
+
+/* statement */
+.big{font-family:'EB Garamond', Georgia, serif; font-size:72px; font-weight:600; line-height:1.1; color:var(--ink); max-width:1600px;}
+section.accent .big{color:#FBF3F6;}
+.quote{font-family:'EB Garamond', Georgia, serif; font-style:italic; font-size:44px; color:var(--accent); line-height:1.2;}
+
+/* columns */
+.cols{display:flex; gap:48px;}
+.col{flex:1; display:flex; flex-direction:column; gap:20px;}
+.chip{display:inline-block; background:var(--accent-soft); color:var(--ink); border-radius:999px; padding:6px 18px; font-size:24px; font-weight:600;}
+ul.list{margin:0; padding-left:32px; display:flex; flex-direction:column; gap:12px; font-size:26px;}
+ul.list li{color:var(--body);}
+
+/* fod */
+.fod .card h3{font-size:40px;}
+.fod .card.f{border-top:10px solid #3F7D5A;}
+.fod .card.d{border-top:10px solid var(--accent);}
+.fod .card.o{border-top:10px solid var(--gold);}
+
+/* phases */
+.phase{border-left:8px solid var(--accent); padding:8px 0 8px 28px; display:flex; flex-direction:column; gap:8px;}
+.phase .when{font-size:24px; font-weight:700; color:var(--accent); letter-spacing:0.06em; text-transform:uppercase;}
+.phase h3{font-size:36px;}
+.phase p{font-size:24px;}
+
+/* decoración de costura: costura punteada alrededor y aguja con hilo en la esquina */
+.seam{position:absolute; left:44px; top:44px; width:1832px; height:992px; box-sizing:border-box; border:3px dashed #DCC9D2; border-radius:32px;}
+section.dark .seam{border-color:#563F54;}
+section.accent .seam{border-color:#BE6388;}
+.needle{position:absolute; right:56px; top:6px; width:320px; height:120px;}
+
+/* motion */
+@keyframes rise{from{opacity:0; transform:translateY(24px);} to{opacity:1; transform:none;}}
+.rise{animation:rise 0.6s ease both;}
+.d1{animation-delay:0.15s;} .d2{animation-delay:0.3s;} .d3{animation-delay:0.45s;} .d4{animation-delay:0.6s;}
+.stat.compact{padding:22px 28px; gap:4px;}
+.stat.compact .num{font-size:60px;}
+table.dk th{background:#9C3B64; color:#FBF3F6;}
+table.dk td{color:#E9DDE3; border-bottom:2px solid #4A3449;}
+table.dk td.hilo{color:#F5C6DA;}
+.bib .card{padding:28px;}
+.bib ul.list{font-size:24px; gap:10px; padding-left:28px;}
+section.dark .card h3, section.accent .card h3{color:var(--ink);}
+
+/* carretes de hilo (diapositiva de los siete hilos) */
+.spools{display:flex; justify-content:space-between; align-items:flex-start;}
+.spool{width:200px; display:flex; flex-direction:column; align-items:center; gap:6px; transition:opacity 0.3s, transform 0.3s;}
+.spool.fragment{opacity:0.3;}
+.spool.fragment.visible{opacity:1;}
+.spool.fragment.current-fragment{transform:translateY(-14px);}
+.spool-n{font-family:'EB Garamond', Georgia, serif; font-size:32px; font-weight:700; color:var(--accent); line-height:1;}
+.spool-name{font-size:24px; font-weight:600; color:var(--ink); text-align:center; line-height:1.2;}
+.panel{position:relative; width:1664px; height:360px;}
+.hint{position:absolute; left:0; top:0; width:1664px; height:360px; box-sizing:border-box; border:3px dashed #DCC9D2; border-radius:24px; padding:40px; display:flex; align-items:center; justify-content:center;}
+.hint p{font-size:30px; color:var(--body); text-align:center;}
+.info{position:absolute; left:0; top:0; width:1664px; height:360px; box-sizing:border-box; background:#FFFDFB; border:2px solid var(--line); border-left:14px solid var(--accent); border-radius:24px; padding:30px 40px; display:flex; flex-direction:column; gap:10px; transition:opacity 0.35s;}
+.info.fragment{opacity:0;}
+.info.fragment.visible{opacity:0;}
+.info.fragment.visible.current-fragment{opacity:1;}
+.info .tag{font-size:24px; font-weight:700; color:var(--accent); letter-spacing:0.08em; text-transform:uppercase;}
+.info h3{font-size:44px;}
+.info-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px 48px;}
+.info-grid .k{font-size:24px; font-weight:700; color:var(--ink);}
+.info-grid .v{font-size:26px; color:var(--body); line-height:1.25;}
+
+/* carretes: una diapositiva por hilo, sin pasos de clic */
+.spool.todo{opacity:0.3;}
+.spool.done{opacity:0.85;}
+.spool.now{opacity:1; transform:translateY(-14px);}
+.spool.now .spool-name{color:var(--accent);}
+.info.solo{position:relative; left:auto; top:auto; width:1664px; height:auto; min-height:330px;}
+
+/* tabla de contenido */
+.card.toc{gap:10px;}
+.card .toc-n{font-family:'EB Garamond', Georgia, serif; font-size:64px; font-weight:700; color:var(--accent); line-height:1;}
+.card .toc-who{font-size:24px; font-weight:600; color:var(--accent);}
+ul.toc-list{font-size:24px; gap:10px;}
+.toc a, .toc-hilos a{color:var(--ink); text-decoration:underline; text-decoration-color:#C98AA6;}
+.card .toc-hilos{font-size:24px; color:var(--body);}
+
+/* tabla de contenido: recorrido de costura */
+.troute{display:flex; gap:0;}
+.tcol{flex:1; display:flex; flex-direction:column; gap:10px; padding-right:40px;}
+.tline{display:flex; align-items:center;}
+.tbutton{width:88px; height:88px; border-radius:50%; background:var(--accent); color:#FBF3F6; font-family:'EB Garamond', Georgia, serif; font-size:52px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:0 0 88px; line-height:1;}
+.stitch{flex:1; border-top:4px dashed #C98AA6; margin-right:-40px;}
+.stitch.end{border-top-color:#FAF6F2;}
+.ttime{display:inline-block; align-self:flex-start; background:var(--accent-soft); color:var(--ink); border-radius:999px; padding:4px 16px; font-size:24px; font-weight:600; margin-top:12px;}
+.tcol h3{font-size:38px; white-space:nowrap;}
+.twho{font-size:24px; font-weight:700; color:var(--accent);}
+.trows{display:flex; flex-direction:column; gap:10px; margin-top:8px; border-top:2px solid var(--line); padding-top:16px;}
+.trow{display:flex; gap:14px; align-items:flex-start;}
+.tnum{flex:0 0 44px; height:36px; border-radius:10px; background:var(--tint); color:var(--accent); font-size:24px; font-weight:700; display:flex; align-items:center; justify-content:center;}
+.tlink{font-size:26px; line-height:1.3; padding-top:1px;}
+.tlink a, .hpill a{color:var(--ink); text-decoration:underline; text-decoration-color:#C98AA6;}
+.hrow{display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding-left:58px;}
+.hlab{font-size:24px; color:var(--body); margin-right:4px;}
+.hpill{width:34px; height:34px; border-radius:50%; border:2px solid #C98AA6; font-size:24px; font-weight:700; display:flex; align-items:center; justify-content:center;}
+.tnum.wide{flex:0 0 auto; padding:0 10px;}
+</style></head><body>
+<div id="progress"></div>
+<div id="wrap"><div id="stage">
+<section id="cover" class="slide dark" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#E3A9C1" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#B9A8B4" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#2B1B2A" transform="rotate(-23 232 50)"/></svg>
+<p class="eyebrow rise">Dirección de Empresas Familiares · Universidad del Valle</p>
+<h1 class="cover-title rise d1">Confecciones Bellísima 2.0</h1>
+<p class="cover-sub rise d2">Diagnóstico de la profesionalización de una empresa familiar caleña de prendas de control</p>
+<div class="spacer"></div>
+<div class="team rise d3">
+<p><b>Isaac Victoria</b>El caso</p>
+<p><b>José Manuel Hurtado</b>Estado actual</p>
+<p><b>Isaac Santana</b>Propuesta de mejora</p>
+<p><b>Samuel Torres Cabezas</b>Conclusiones</p>
+</div>
+<p class="cover-foot rise d4">Profesor Juan David Peláez León, PhD · Santiago de Cali, 1 de diciembre de 2026</p>
+</section>
+<section class="slide" id="agenda" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">Tabla de contenido</p>
+<h2>Cuatro puntadas, un mismo hilo</h2>
+</div>
+<div class="troute">
+<div class="tcol rise d1">
+<div class="tline"><p class="tbutton">1</p><div class="stitch"></div></div>
+<p class="ttime">≈ 5 min</p>
+<h3>El caso</h3>
+<p class="twho">Isaac Victoria</p>
+<div class="trows"><div class="trow"><p class="tnum">3</p><p class="tlink"><a class="go" href="#empresa">La empresa</a></p></div><div class="trow"><p class="tnum">4</p><p class="tlink"><a class="go" href="#familiar">Por qué es familiar</a></p></div><div class="trow"><p class="tnum">5</p><p class="tlink"><a class="go" href="#fases">Fases y ciclo vital</a></p></div><div class="trow"><p class="tnum">6</p><p class="tlink"><a class="go" href="#pertinencia">Pertinencia del tema</a></p></div><div class="trow"><p class="tnum">7</p><p class="tlink"><a class="go" href="#objetivos">Objetivos</a></p></div></div>
+</div>
+<div class="tcol rise d2">
+<div class="tline"><p class="tbutton">2</p><div class="stitch"></div></div>
+<p class="ttime">≈ 5 min</p>
+<h3>Estado actual</h3>
+<p class="twho">José Manuel Hurtado</p>
+<div class="trows"><div class="trow"><p class="tnum">8</p><p class="tlink"><a class="go" href="#resultados">Resultado general</a></p></div><div class="trow"><p class="tnum">9</p><p class="tlink"><a class="go" href="#precios">El conflicto de precios</a></p></div><div class="trow"><p class="tnum">10</p><p class="tlink"><a class="go" href="#fod">Fortalezas, dificultades y oportunidades</a></p></div></div>
+</div>
+<div class="tcol rise d3">
+<div class="tline"><p class="tbutton">3</p><div class="stitch"></div></div>
+<p class="ttime">≈ 5 min</p>
+<h3>Propuesta de mejora</h3>
+<p class="twho">Isaac Santana</p>
+<div class="trows"><div class="trow"><p class="tnum">11</p><p class="tlink"><a class="go" href="#puente">Del diagnóstico a los hilos</a></p></div><div class="trow"><p class="tnum wide">12–18</p><p class="tlink"><a class="go" href="#hilo1">Los siete hilos</a></p></div><div class="trow"><p class="tnum">19</p><p class="tlink"><a class="go" href="#implementacion">Recursos y cronograma</a></p></div></div>
+</div>
+<div class="tcol rise d4">
+<div class="tline"><p class="tbutton">4</p><div class="stitch end"></div></div>
+<p class="ttime">≈ 4 min</p>
+<h3>Conclusiones</h3>
+<p class="twho">Samuel Torres</p>
+<div class="trows"><div class="trow"><p class="tnum">20</p><p class="tlink"><a class="go" href="#aprendizajes">Lo que aprendimos</a></p></div><div class="trow"><p class="tnum">21</p><p class="tlink"><a class="go" href="#futuro">El futuro de Bellísima</a></p></div><div class="trow"><p class="tnum">22</p><p class="tlink"><a class="go" href="#lecciones">Lecciones</a></p></div><div class="trow"><p class="tnum">23</p><p class="tlink"><a class="go" href="#bibliografia">Bibliografía</a></p></div></div>
+</div>
+</div>
+<p class="small">Haga clic en cualquier tema para ir directamente a esa diapositiva.</p>
+</section>
+<section class="slide" id="empresa" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">1 · El caso — Isaac Victoria</p>
+<h2>Fajas Bellísima: 17 años confeccionando prendas de control en Cali</h2>
+</div>
+<div class="stats">
+<div class="stat rise"><p class="num">2009</p><p class="lbl">Fundada por William Impatá y Jessica Olmedo</p></div>
+<div class="stat rise d1"><p class="num">11</p><p class="lbl">Personas: 4 de la familia y 7 colaboradores</p></div>
+<div class="stat rise d2"><p class="num">50 %</p><p class="lbl">De las ventas llegan por Mercado Libre</p></div>
+<div class="stat rise d3"><p class="num">1410</p><p class="lbl">CIIU: confección de prendas de vestir</p></div>
+</div>
+<div class="timeline">
+<div class="tl fragment"><p class="yr">2009</p><p class="tx">Venden una moto para arrancar: 50 fajas y un local en el centro</p></div>
+<div class="tl fragment"><p class="yr">2015</p><p class="tx">Cierran el local, la oficina pasa a la casa y se vuelcan a redes</p></div>
+<div class="tl fragment"><p class="yr">2021</p><p class="tx">Montan su propia planta y dejan los talleres satélites</p></div>
+<div class="tl fragment"><p class="yr">2024</p><p class="tx">Con Carvajal y Zasca calculan su costo real: no eran rentables</p></div>
+<div class="tl fragment"><p class="yr">2025</p><p class="tx">Actualizan su visión: marca líder global en 2028</p></div>
+</div>
+</section>
+<section class="slide" id="familiar" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">1 · El caso — Isaac Victoria</p>
+<h2>Por qué es una empresa familiar</h2>
+</div>
+<div class="cards four">
+<div class="card fill fragment"><p class="tag">Actividad</p><h3>Nació en la familia</h3><p>Fue el proyecto de grado de Jessica; las fajas venían de las hermanastras de William.</p></div>
+<div class="card fill fragment"><p class="tag">Propiedad</p><h3>50 % y 50 %</h3><p>La pareja fundadora es dueña por partes iguales, aunque el reparto no consta en ningún documento.</p></div>
+<div class="card fill fragment"><p class="tag">Gestión</p><h3>La familia dirige</h3><p>William es gerente y Jessica administradora; Valentina y Sebastián trabajan en la empresa.</p></div>
+<div class="card fill fragment"><p class="tag">Relevo</p><h3>Los hijos, sin plazo</h3><p>Quedarán al frente en 2027, durante el viaje a Ecuador; el retiro de los fundadores sería en unos diez años.</p></div>
+</div>
+<div class="band">Modelo de los tres círculos: <b>William y Jessica</b> están en familia, propiedad y empresa; <b>Valentina y Sebastián</b>, en familia y empresa; <b>los siete colaboradores</b>, solo en empresa.</div>
+</section>
+<section class="slide" id="fases" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">1 · El caso — Isaac Victoria</p>
+<h2>En qué etapa están el negocio, la propiedad y la familia</h2>
+</div>
+<div class="cards three">
+<div class="card rise"><p class="tag">Negocio</p><h3>Expansión y formalización</h3><p>Superó el arranque: módulos de producción y varios canales de venta. Pero sus sistemas siguen siendo informales.</p></div>
+<div class="card rise d1"><p class="tag">Propiedad</p><h3>Empresario controlador</h3><p>Con un matiz: el control lo ejerce la pareja fundadora, no una sola persona.</p></div>
+<div class="card rise d2"><p class="tag">Familia</p><h3>Trabajo conjunto</h3><p>Los cuatro miembros del núcleo trabajan en la empresa y hablan del negocio a diario.</p></div>
+</div>
+<div class="band fragment"><b>Ciclo vital familiar:</b> familia nuclear tradicional que pasa de hijos adolescentes a «plataforma de colocación» (Valentina, 21 años; Sebastián, 18). Entra en una etapa centrífuga: los hijos ganan voz y proyectos propios, y la familia reconoce que nunca separa los temas de la casa y los de la empresa.</div>
+</section>
+<section id="pertinencia" class="slide accent" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#F5C6DA" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#F3E6EC" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#9C3B64" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">1 · Pertinencia del tema — Isaac Victoria</p>
+<p class="big rise">Profesionalización: la familia funciona, pero los sistemas todavía no.</p>
+</div>
+<div class="cards three">
+<div class="card rise d1"><p class="tag">Informalidad</p><h3>Sin números propios</h3><p>No lleva contabilidad ordenada, mezcla las cuentas de la casa y la empresa, y no paga seguridad social a sus colaboradores.</p></div>
+<div class="card rise d2"><p class="tag">Transición cercana</p><h3>2027 está a la vuelta</h3><p>Los fundadores viajarán a Ecuador y los hijos quedarán al frente, sin reglas escritas de delegación ni de sucesión.</p></div>
+<div class="card rise d3"><p class="tag">Riesgo conocido</p><h3>Uno de cada tres</h3><p>Solo cerca de un tercio de las empresas familiares sobrevive al primer relevo generacional (Rueda Galvis y Rueda Galvis, 2019).</p></div>
+</div>
+</section>
+<section class="slide" id="objetivos" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">1 · Objetivos — Isaac Victoria</p>
+<h2>Objetivos y dónde se cumplen</h2>
+</div>
+<table>
+<tr><th style="width:62%">Objetivo</th><th>Cómo se cumple</th></tr>
+<tr><td><b>General.</b> Diagnosticar el nivel de profesionalización de Confecciones Bellísima, a partir de su etapa en el ciclo de vida de la empresa y de la familia y de la riqueza socioemocional, para establecer acciones de mejora graduales y viables.</td><td>Diagnóstico de 102 de 190 puntos y siete hilos de mejora en tres fases</td></tr>
+<tr><td><b>1.</b> Caracterizar la situación actual en profesionalización y la etapa del ciclo de vida empresarial y familiar.</td><td>Cuestionario de 38 ítems, segundo cuestionario y conversación con Valentina</td></tr>
+<tr><td><b>2.</b> Identificar fortalezas, oportunidades y dificultades, considerando la riqueza socioemocional y el arraigo familiar.</td><td>Matriz de fortalezas, dificultades y oportunidades, y el conflicto de precios</td></tr>
+<tr><td><b>3.</b> Proponer lineamientos de mejora priorizados según su viabilidad.</td><td>Siete hilos con responsables, costos, cronograma e indicadores</td></tr>
+</table>
+<aside>ISAAC VICTORIA · 4:30–5:15 (45 s)
+- Leer solo el objetivo general; los específicos se resumen con un verbo cada uno: caracterizar, identificar, proponer.
+- La columna derecha demuestra el cumplimiento (la rúbrica lo pide): cada objetivo apunta a una parte de la presentación.
+- Entregar la palabra: «José Manuel les va a mostrar qué encontramos».
+</section>
+<section class="slide" id="resultados" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">2 · Estado actual — José Manuel Hurtado</p>
+<h2>Resultado: 102 de 190 puntos</h2>
+</div>
+<div class="cols">
+<div class="col" style="flex:0 0 1000px">
+<img src="logro.jpg" alt="Porcentaje de logro por dimensión: gestión de la familia 80 %, gestión y estructura 76 %, recursos humanos 63 %, control financiero 40 %, descentralización 40 %, gobierno no familiar 35 %, sucesión y retiro 35 %" style="width:1000px; height:528px; object-fit:contain; background:#FFFDFB; border-radius:16px;">
+<p class="small">Fuente: cuestionario de profesionalización respondido por la administradora (Confecciones Bellísima, 2026a).</p>
+</div>
+<div class="col">
+<div class="stat compact rise"><p class="num">53,7 %</p><p class="lbl">«Aún se requieren cambios importantes» (rango de 76 a 113 puntos)</p></div>
+<div class="stat compact rise d1"><p class="num">17 de 38</p><p class="lbl">Ítems calificados con 1: respuestas polarizadas</p></div>
+<div class="stat compact rise d2"><p class="num">+6 ítems</p><p class="lbl">De 1 a 3 bastan para llegar a 114, «en proceso»</p></div>
+</div>
+</div>
+</section>
+<section class="slide" id="precios" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">2 · Estado actual — José Manuel Hurtado</p>
+<h2>Hallazgo clave: «vender barato para vender más»</h2>
+</div>
+<div class="cols">
+<div class="col">
+<div class="phase fragment"><p class="when">2009 a 2023</p><h3>Precios bajos por miedo</h3><p>William defendía vender barato para no perder clientes; Jessica sospechaba que vendían con pérdida, pero no lo discutió para evitar un conflicto.</p></div>
+<div class="phase fragment"><p class="when">2024</p><h3>El dato que faltaba</h3><p>En las capacitaciones de la Fundación Carvajal y Zasca calcularon el costo real: la empresa no era rentable.</p></div>
+<div class="phase fragment"><p class="when">Hoy</p><h3>Suben precios, sin equilibrio aún</h3><p>La administradora calificó con 5 sobre 5 el impacto del conflicto en la empresa y en la familia.</p></div>
+</div>
+<div class="col">
+<p class="quote">«Las cifras son las que hablan»</p>
+<p class="small">— Jessica Olmedo, administradora (Confecciones Bellísima, 2026c)</p>
+<div class="card fill"><p class="tag">Lo que revela</p><p>Una distancia entre lo declarado y lo real: la empresa dice decidir con información (4 de 5) y resolver sus diferencias (5 de 5), pero una decisión central se tomó por percepción y el desacuerdo se evitó. Es un conflicto de tarea suprimido para proteger la armonía (Alderson, 2015).</p></div>
+</div>
+</div>
+</section>
+<section class="slide" id="fod" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">2 · Estado actual — José Manuel Hurtado</p>
+<h2>Fortalezas, dificultades y oportunidades</h2>
+</div>
+<div class="cards three fod">
+<div class="card f fragment"><h3>Fortalezas</h3><ul class="list"><li>Familia unida, con valores y visión compartidos</li><li>Los dos hijos ya trabajan en la empresa</li><li>Visión documentada, manual de funciones y ascensos por mérito</li><li>Sabe aprovechar apoyos externos (Carvajal, Zasca)</li></ul></div>
+<div class="card d fragment"><h3>Dificultades</h3><ul class="list"><li>Sin contabilidad ordenada y con cuentas mezcladas</li><li>Pago por turno, sin seguridad social</li><li>Todo lo decide la pareja; nadie externo tiene voz</li><li>Sin sociedad, protocolo ni plan de sucesión</li></ul></div>
+<div class="card o fragment"><h3>Oportunidades</h3><ul class="list"><li>Colombia es el segundo exportador mundial de fajas</li><li>Las ventas digitales de fajas crecen</li><li>Hoy hay armonía para acordar las reglas</li><li>Clúster Sistema Moda, Zasca y Ley 2495 de 2025</li></ul></div>
+</div>
+<div class="band"><b>Síntesis (matriz de Dyer):</b> alta unidad familiar y baja profesionalización de los sistemas. Las fortalezas son la valencia positiva de la riqueza socioemocional; las dificultades, su valencia negativa: el deseo de control frena el cambio.</div>
+</section>
+<section id="puente" class="slide dark" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#E3A9C1" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#B9A8B4" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#2B1B2A" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">3 · Propuesta de mejora — Isaac Santana</p>
+<h2>Del diagnóstico a los siete hilos de Bellísima 2.0</h2>
+<p class="lead">Como en una prenda, ninguna costura resiste sola: los hilos se cruzan y se sostienen entre sí.</p>
+</div>
+<table class="dk">
+<tr><th style="width:44%">Dificultad del diagnóstico</th><th style="width:30%">Etapa que la explica</th><th>Hilo</th></tr>
+<tr><td>Precios sin costeo y cuentas mezcladas</td><td>Expansión y formalización</td><td class="hilo"><a class="go" href="#hilo1">1. Control financiero</a></td></tr>
+<tr><td>Nadie externo opina en las decisiones</td><td>Empresario controlador</td><td class="hilo"><a class="go" href="#hilo2">2. Gobierno con no familiares</a></td></tr>
+<tr><td>Todo depende de la pareja; viaje en 2027</td><td>Crisis de autonomía (Greiner)</td><td class="hilo"><a class="go" href="#hilo3">3. Descentralización</a></td></tr>
+<tr><td>Hijos vinculados, pero sin plan de relevo</td><td>Plataforma de colocación</td><td class="hilo"><a class="go" href="#hilo4">4. Sucesión y retiro</a></td></tr>
+<tr><td>Propiedad 50/50 sin documento</td><td>Empresario controlador</td><td class="hilo"><a class="go" href="#hilo5">5. Respaldo legal (SAS)</a></td></tr>
+<tr><td>Desacuerdos que se evitan</td><td>Etapa familiar centrífuga</td><td class="hilo"><a class="go" href="#hilo6">6. Ruta de conflictos</a></td></tr>
+<tr><td>Pago por turno, sin seguridad social</td><td>Expansión y formalización</td><td class="hilo"><a class="go" href="#hilo7">7. Formalización laboral</a></td></tr>
+</table>
+</section>
+<section class="slide" id="hilo1" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">3 · Propuesta de mejora — Isaac Santana · Hilo 1 de 7</p>
+<h2>Los siete hilos de Bellísima 2.0</h2>
+</div>
+<div class="spools">
+<a class="spool go now" href="#hilo1" aria-label="Ir al hilo 1"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#9C3B64"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">1</p><p class="spool-name">Control financiero</p></a>
+<a class="spool go todo" href="#hilo2" aria-label="Ir al hilo 2"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#7A4E8C"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#7A4E8C" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">2</p><p class="spool-name">Gobierno con no familiares</p></a>
+<a class="spool go todo" href="#hilo3" aria-label="Ir al hilo 3"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#2F6F8F"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#2F6F8F" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">3</p><p class="spool-name">Descentralización</p></a>
+<a class="spool go todo" href="#hilo4" aria-label="Ir al hilo 4"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#3F7D5A"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#3F7D5A" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">4</p><p class="spool-name">Sucesión y retiro</p></a>
+<a class="spool go todo" href="#hilo5" aria-label="Ir al hilo 5"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#B0662A"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#B0662A" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">5</p><p class="spool-name">Respaldo legal</p></a>
+<a class="spool go todo" href="#hilo6" aria-label="Ir al hilo 6"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#B5466E"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#B5466E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">6</p><p class="spool-name">Ruta de conflictos</p></a>
+<a class="spool go todo" href="#hilo7" aria-label="Ir al hilo 7"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#6B3A2E"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#6B3A2E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">7</p><p class="spool-name">Formalización laboral</p></a>
+</div>
+<div class="info solo rise" style="border-left-color:#9C3B64"><p class="tag">Hilo 1 · Fase 1 · meses 1 a 6</p><h3>Control financiero</h3><div class="info-grid"><div><p class="k">Nace de</p><p class="v">Precios sin costeo y cuentas de la casa y la empresa mezcladas</p></div><div><p class="k">Acción principal</p><p class="v">Política de precios por canal con margen mínimo, software contable con facturación electrónica y cuenta bancaria de la empresa</p></div><div><p class="k">Responsables</p><p class="v">Jessica Olmedo (líder), Valentina y un contador mensual</p></div><div><p class="k">Indicador</p><p class="v">Margen por canal y cierres contables mensuales</p></div></div></div>
+</section>
+<section class="slide" id="hilo2" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">3 · Propuesta de mejora — Isaac Santana · Hilo 2 de 7</p>
+<h2>Los siete hilos de Bellísima 2.0</h2>
+</div>
+<div class="spools">
+<a class="spool go done" href="#hilo1" aria-label="Ir al hilo 1"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#9C3B64"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">1</p><p class="spool-name">Control financiero</p></a>
+<a class="spool go now" href="#hilo2" aria-label="Ir al hilo 2"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#7A4E8C"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#7A4E8C" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">2</p><p class="spool-name">Gobierno con no familiares</p></a>
+<a class="spool go todo" href="#hilo3" aria-label="Ir al hilo 3"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#2F6F8F"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#2F6F8F" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">3</p><p class="spool-name">Descentralización</p></a>
+<a class="spool go todo" href="#hilo4" aria-label="Ir al hilo 4"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#3F7D5A"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#3F7D5A" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">4</p><p class="spool-name">Sucesión y retiro</p></a>
+<a class="spool go todo" href="#hilo5" aria-label="Ir al hilo 5"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#B0662A"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#B0662A" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">5</p><p class="spool-name">Respaldo legal</p></a>
+<a class="spool go todo" href="#hilo6" aria-label="Ir al hilo 6"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#B5466E"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#B5466E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">6</p><p class="spool-name">Ruta de conflictos</p></a>
+<a class="spool go todo" href="#hilo7" aria-label="Ir al hilo 7"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#6B3A2E"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#6B3A2E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">7</p><p class="spool-name">Formalización laboral</p></a>
+</div>
+<div class="info solo rise" style="border-left-color:#7A4E8C"><p class="tag">Hilo 2 · Fase 2 · meses 7 a 18</p><h3>Gobierno con no familiares</h3><div class="info-grid"><div><p class="k">Nace de</p><p class="v">Todas las decisiones recaen en la pareja y nadie externo tiene voz</p></div><div><p class="k">Acción principal</p><p class="v">Consejo asesor que opina sin decidir, con uno o dos asesores externos y de 2 a 3 sesiones al año</p></div><div><p class="k">Responsables</p><p class="v">William y Jessica, con asesores de Zasca, Carvajal o el clúster</p></div><div><p class="k">Indicador</p><p class="v">Sesiones del consejo asesor cumplidas</p></div></div></div>
+</section>
+<section class="slide" id="hilo3" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">3 · Propuesta de mejora — Isaac Santana · Hilo 3 de 7</p>
+<h2>Los siete hilos de Bellísima 2.0</h2>
+</div>
+<div class="spools">
+<a class="spool go done" href="#hilo1" aria-label="Ir al hilo 1"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#9C3B64"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">1</p><p class="spool-name">Control financiero</p></a>
+<a class="spool go done" href="#hilo2" aria-label="Ir al hilo 2"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#7A4E8C"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#7A4E8C" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">2</p><p class="spool-name">Gobierno con no familiares</p></a>
+<a class="spool go now" href="#hilo3" aria-label="Ir al hilo 3"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#2F6F8F"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#2F6F8F" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">3</p><p class="spool-name">Descentralización</p></a>
+<a class="spool go todo" href="#hilo4" aria-label="Ir al hilo 4"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#3F7D5A"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#3F7D5A" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">4</p><p class="spool-name">Sucesión y retiro</p></a>
+<a class="spool go todo" href="#hilo5" aria-label="Ir al hilo 5"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#B0662A"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#B0662A" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">5</p><p class="spool-name">Respaldo legal</p></a>
+<a class="spool go todo" href="#hilo6" aria-label="Ir al hilo 6"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#B5466E"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#B5466E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">6</p><p class="spool-name">Ruta de conflictos</p></a>
+<a class="spool go todo" href="#hilo7" aria-label="Ir al hilo 7"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#6B3A2E"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#6B3A2E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">7</p><p class="spool-name">Formalización laboral</p></a>
+</div>
+<div class="info solo rise" style="border-left-color:#2F6F8F"><p class="tag">Hilo 3 · Fase 1 y se amplía en la fase 2</p><h3>Descentralización</h3><div class="info-grid"><div><p class="k">Nace de</p><p class="v">Todo depende de los fundadores, que viajarán a Ecuador en 2027</p></div><div><p class="k">Acción principal</p><p class="v">Matriz de atribuciones con montos y decisiones por persona, procedimientos escritos y reunión semanal</p></div><div><p class="k">Responsables</p><p class="v">William y Jessica; supervisora, despachos, Valentina y Sebastián</p></div><div><p class="k">Indicador</p><p class="v">Decisiones aprobadas sin consultar a los fundadores</p></div></div></div>
+</section>
+<section class="slide" id="hilo4" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">3 · Propuesta de mejora — Isaac Santana · Hilo 4 de 7</p>
+<h2>Los siete hilos de Bellísima 2.0</h2>
+</div>
+<div class="spools">
+<a class="spool go done" href="#hilo1" aria-label="Ir al hilo 1"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#9C3B64"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">1</p><p class="spool-name">Control financiero</p></a>
+<a class="spool go done" href="#hilo2" aria-label="Ir al hilo 2"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#7A4E8C"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#7A4E8C" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">2</p><p class="spool-name">Gobierno con no familiares</p></a>
+<a class="spool go done" href="#hilo3" aria-label="Ir al hilo 3"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#2F6F8F"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#2F6F8F" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">3</p><p class="spool-name">Descentralización</p></a>
+<a class="spool go now" href="#hilo4" aria-label="Ir al hilo 4"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#3F7D5A"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#3F7D5A" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">4</p><p class="spool-name">Sucesión y retiro</p></a>
+<a class="spool go todo" href="#hilo5" aria-label="Ir al hilo 5"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#B0662A"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#B0662A" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">5</p><p class="spool-name">Respaldo legal</p></a>
+<a class="spool go todo" href="#hilo6" aria-label="Ir al hilo 6"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#B5466E"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#B5466E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">6</p><p class="spool-name">Ruta de conflictos</p></a>
+<a class="spool go todo" href="#hilo7" aria-label="Ir al hilo 7"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#6B3A2E"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#6B3A2E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">7</p><p class="spool-name">Formalización laboral</p></a>
+</div>
+<div class="info solo rise" style="border-left-color:#3F7D5A"><p class="tag">Hilo 4 · Fases 2 y 3 · meses 7 a 36</p><h3>Sucesión y retiro</h3><div class="info-grid"><div><p class="k">Nace de</p><p class="v">Los hijos están vinculados, pero no hay plan de relevo ni testamento</p></div><div><p class="k">Acción principal</p><p class="v">Consejo de familia trimestral, planes de carrera, protocolo familiar, fondo de retiro y testamentos</p></div><div><p class="k">Responsables</p><p class="v">Los cuatro miembros de la familia, con abogado y asesor financiero</p></div><div><p class="k">Indicador</p><p class="v">Acuerdos familiares firmados</p></div></div></div>
+</section>
+<section class="slide" id="hilo5" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">3 · Propuesta de mejora — Isaac Santana · Hilo 5 de 7</p>
+<h2>Los siete hilos de Bellísima 2.0</h2>
+</div>
+<div class="spools">
+<a class="spool go done" href="#hilo1" aria-label="Ir al hilo 1"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#9C3B64"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">1</p><p class="spool-name">Control financiero</p></a>
+<a class="spool go done" href="#hilo2" aria-label="Ir al hilo 2"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#7A4E8C"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#7A4E8C" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">2</p><p class="spool-name">Gobierno con no familiares</p></a>
+<a class="spool go done" href="#hilo3" aria-label="Ir al hilo 3"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#2F6F8F"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#2F6F8F" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">3</p><p class="spool-name">Descentralización</p></a>
+<a class="spool go done" href="#hilo4" aria-label="Ir al hilo 4"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#3F7D5A"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#3F7D5A" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">4</p><p class="spool-name">Sucesión y retiro</p></a>
+<a class="spool go now" href="#hilo5" aria-label="Ir al hilo 5"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#B0662A"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#B0662A" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">5</p><p class="spool-name">Respaldo legal</p></a>
+<a class="spool go todo" href="#hilo6" aria-label="Ir al hilo 6"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#B5466E"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#B5466E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">6</p><p class="spool-name">Ruta de conflictos</p></a>
+<a class="spool go todo" href="#hilo7" aria-label="Ir al hilo 7"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#6B3A2E"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#6B3A2E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">7</p><p class="spool-name">Formalización laboral</p></a>
+</div>
+<div class="info solo rise" style="border-left-color:#B0662A"><p class="tag">Hilo 5 · Fase 2 · meses 7 a 18</p><h3>Respaldo legal</h3><div class="info-grid"><div><p class="k">Nace de</p><p class="v">La propiedad 50/50 no consta en ningún documento y el patrimonio está mezclado</p></div><div><p class="k">Acción principal</p><p class="v">Constituir una SAS con estatutos, libro de accionistas y acuerdo de accionistas</p></div><div><p class="k">Responsables</p><p class="v">William y Jessica, con abogado y contador</p></div><div><p class="k">Indicador</p><p class="v">Sociedad inscrita y acuerdo firmado</p></div></div></div>
+</section>
+<section class="slide" id="hilo6" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">3 · Propuesta de mejora — Isaac Santana · Hilo 6 de 7</p>
+<h2>Los siete hilos de Bellísima 2.0</h2>
+</div>
+<div class="spools">
+<a class="spool go done" href="#hilo1" aria-label="Ir al hilo 1"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#9C3B64"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">1</p><p class="spool-name">Control financiero</p></a>
+<a class="spool go done" href="#hilo2" aria-label="Ir al hilo 2"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#7A4E8C"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#7A4E8C" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">2</p><p class="spool-name">Gobierno con no familiares</p></a>
+<a class="spool go done" href="#hilo3" aria-label="Ir al hilo 3"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#2F6F8F"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#2F6F8F" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">3</p><p class="spool-name">Descentralización</p></a>
+<a class="spool go done" href="#hilo4" aria-label="Ir al hilo 4"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#3F7D5A"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#3F7D5A" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">4</p><p class="spool-name">Sucesión y retiro</p></a>
+<a class="spool go done" href="#hilo5" aria-label="Ir al hilo 5"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#B0662A"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#B0662A" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">5</p><p class="spool-name">Respaldo legal</p></a>
+<a class="spool go now" href="#hilo6" aria-label="Ir al hilo 6"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#B5466E"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#B5466E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">6</p><p class="spool-name">Ruta de conflictos</p></a>
+<a class="spool go todo" href="#hilo7" aria-label="Ir al hilo 7"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#6B3A2E"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#6B3A2E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">7</p><p class="spool-name">Formalización laboral</p></a>
+</div>
+<div class="info solo rise" style="border-left-color:#B5466E"><p class="tag">Hilo 6 · Fase 1, y cláusula en la fase 3</p><h3>Ruta de conflictos</h3><div class="info-grid"><div><p class="k">Nace de</p><p class="v">Los desacuerdos se evitan para proteger la armonía, como pasó con los precios</p></div><div><p class="k">Acción principal</p><p class="v">Cinco pasos: nombrar el conflicto, llevar datos, integrar posiciones, firmar un acta y acudir a un mediador</p></div><div><p class="k">Responsables</p><p class="v">Los cuatro familiares y un mediador externo</p></div><div><p class="k">Indicador</p><p class="v">Desacuerdos tratados con acuerdo escrito</p></div></div></div>
+</section>
+<section class="slide" id="hilo7" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">3 · Propuesta de mejora — Isaac Santana · Hilo 7 de 7</p>
+<h2>Los siete hilos de Bellísima 2.0</h2>
+</div>
+<div class="spools">
+<a class="spool go done" href="#hilo1" aria-label="Ir al hilo 1"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#9C3B64"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">1</p><p class="spool-name">Control financiero</p></a>
+<a class="spool go done" href="#hilo2" aria-label="Ir al hilo 2"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#7A4E8C"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#7A4E8C" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">2</p><p class="spool-name">Gobierno con no familiares</p></a>
+<a class="spool go done" href="#hilo3" aria-label="Ir al hilo 3"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#2F6F8F"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#2F6F8F" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">3</p><p class="spool-name">Descentralización</p></a>
+<a class="spool go done" href="#hilo4" aria-label="Ir al hilo 4"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#3F7D5A"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#3F7D5A" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">4</p><p class="spool-name">Sucesión y retiro</p></a>
+<a class="spool go done" href="#hilo5" aria-label="Ir al hilo 5"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#B0662A"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#B0662A" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">5</p><p class="spool-name">Respaldo legal</p></a>
+<a class="spool go done" href="#hilo6" aria-label="Ir al hilo 6"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#B5466E"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#B5466E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">6</p><p class="spool-name">Ruta de conflictos</p></a>
+<a class="spool go now" href="#hilo7" aria-label="Ir al hilo 7"><svg aria-label="" width="140" height="160" viewBox="0 0 140 160"><rect x="24" y="24" width="92" height="112" fill="#6B3A2E"/><line x1="26" y1="38" x2="114" y2="38" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="50" x2="114" y2="50" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="62" x2="114" y2="62" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="74" x2="114" y2="74" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="86" x2="114" y2="86" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="98" x2="114" y2="98" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="110" x2="114" y2="110" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><line x1="26" y1="122" x2="114" y2="122" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/><path d="M114 96 C 132 110, 120 140, 136 156" fill="none" stroke="#6B3A2E" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><rect x="8" y="8" width="124" height="18" rx="6" fill="#7A5A48"/><rect x="8" y="134" width="124" height="18" rx="6" fill="#7A5A48"/></svg><p class="spool-n">7</p><p class="spool-name">Formalización laboral</p></a>
+</div>
+<div class="info solo rise" style="border-left-color:#6B3A2E"><p class="tag">Hilo 7 · Fase 1 · meses 1 a 3</p><h3>Formalización laboral</h3><div class="info-grid"><div><p class="k">Nace de</p><p class="v">Pago por turno diario, sin seguridad social: el mayor obstáculo según la empresa</p></div><div><p class="k">Acción principal</p><p class="v">Inventario laboral, contratos escritos, afiliación a seguridad social y nómina electrónica</p></div><div><p class="k">Responsables</p><p class="v">Jessica Olmedo, con contador y abogado laboral</p></div><div><p class="k">Indicador</p><p class="v">100 % del equipo con contrato y afiliación</p></div></div></div>
+</section>
+<section class="slide" id="implementacion" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">3 · Propuesta de mejora — Isaac Santana</p>
+<h2>Recursos, obstáculos y cronograma a 36 meses</h2>
+</div>
+<div class="cols">
+<div class="col">
+<div class="stat compact"><p class="num">$4,9–33,7 M</p><p class="lbl">Hilos 1 a 6 en el primer año: sobre todo software contable y contador</p></div>
+<div class="stat compact"><p class="num">≈ $52,2 M</p><p class="lbl">Al año por formalizar a seis colaboradores: el mayor costo, que se financia con el margen de la nueva política de precios</p></div>
+<div class="card"><p class="tag">Obstáculos previstos</p><p>Miedo a las prestaciones e impuestos, costumbre de centralizar y dificultad para hablar del retiro. Apoyo posible: CREA EMPLEO, hasta el 25 % de un salario mínimo por seis meses.</p></div>
+</div>
+<div class="col">
+<div class="phase fragment"><p class="when">Meses 1 a 6</p><h3>Estabilizar y ordenar</h3><p>Precios por canal, contabilidad, formalización laboral y una primera matriz de atribuciones antes del viaje.</p></div>
+<div class="phase fragment"><p class="when">Meses 7 a 18</p><h3>Abrir y delegar</h3><p>SAS, consejo asesor y consejo de familia. En el mes 12 se repite el cuestionario: la meta es superar 114 puntos.</p></div>
+<div class="phase fragment"><p class="when">Meses 19 a 36</p><h3>Institucionalizar el relevo</h3><p>Protocolo familiar, fondo de retiro, planes de carrera y plan de sucesión.</p></div>
+</div>
+</div>
+</section>
+<section class="slide" id="aprendizajes" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">4 · Conclusiones — Samuel Torres</p>
+<h2>Lo que aprendimos del caso</h2>
+</div>
+<div class="cards three">
+<div class="card fill fragment"><p class="tag">Aprendizaje 1</p><h3>La informalidad fue funcional</h3><p>Sirvió mientras la empresa era pequeña y la familia unida. Al crecer, se vuelve un riesgo para el patrimonio y el relevo.</p></div>
+<div class="card fill fragment"><p class="tag">Aprendizaje 2</p><h3>No estandarizar tiene costos ocultos</h3><p>El conflicto de precios duró quince años. Cuando apareció el costo real, el desacuerdo dejó de ser personal.</p></div>
+<div class="card fill fragment"><p class="tag">Aprendizaje 3</p><h3>Vincular no es preparar</h3><p>Los hijos ya trabajan en la empresa, pero aún no está claro si quieren sucederla ni qué papel tendrá cada uno.</p></div>
+</div>
+<div class="band"><b>Impacto de la familia en el tema:</b> la misma unión que sostiene a Bellísima es la que la frena cuando el deseo de proteger la armonía y el control evita las reglas escritas.</div>
+</section>
+<section class="slide" id="futuro" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">4 · Conclusiones — Samuel Torres</p>
+<h2>El futuro de Bellísima depende de lo que decida hoy</h2>
+</div>
+<div class="cards">
+<div class="card f fill fragment"><p class="tag">Si aplica la propuesta</p><h3>Crece con reglas y sin perder la armonía</h3><ul class="list"><li>Conoce sus márgenes y deja de vender a pérdida</li><li>Protege el patrimonio familiar con una sociedad</li><li>Tiene un equipo formal, accede a crédito y vende a empresas</li><li>Su visión internacional se vuelve más realista</li></ul></div>
+<div class="card fragment"><p class="tag">Si no la aplica</p><h3>Sigue en pie, pero acumula riesgos</h3><ul class="list"><li>Contingencias laborales por el pago informal</li><li>Decisiones por percepción y no por datos</li><li>Un relevo sin reglas, en una transición ya anunciada</li><li>Solo un tercio de las empresas familiares sobrevive al primer relevo</li></ul></div>
+</div>
+</section>
+<section id="lecciones" class="slide dark" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#E3A9C1" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#B9A8B4" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#2B1B2A" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">4 · Lecciones para otras empresas familiares — Samuel Torres</p>
+<h2>Tres lecciones que van más allá de Bellísima</h2>
+</div>
+<div class="cards three">
+<div class="card fragment"><p class="tag">1</p><h3>Escribir las reglas mientras hay armonía</h3><p>Propiedad, protocolo y sucesión se acuerdan mejor cuando no hay conflicto.</p></div>
+<div class="card fragment"><p class="tag">2</p><h3>Profesionalizar por etapas</h3><p>Se puede avanzar de lo sencillo a lo complejo sin sacrificar la unidad familiar.</p></div>
+<div class="card fragment"><p class="tag">3</p><h3>Formalizar es invertir</h3><p>No es solo un costo: protege el patrimonio de la familia y abre oportunidades.</p></div>
+</div>
+<p class="quote fragment" style="color:#F5C6DA">Una empresa familiar profesional no deja de ser familiar: logra que familia y empresa se fortalezcan mutuamente.</p>
+</section>
+<section class="slide" id="bibliografia" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#9C3B64" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#8C7B88" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#FAF6F2" transform="rotate(-23 232 50)"/></svg>
+<div class="head">
+<p class="eyebrow">Bibliografía resumida</p>
+<h2>Las fuentes que sostienen el análisis</h2>
+</div>
+<div class="cards four bib">
+<div class="card"><p class="tag">Empresa familiar y ciclos de vida</p><ul class="list"><li>Gallo (2004)</li><li>Rueda Galvis y Rueda Galvis (2019)</li><li>Gonçalves do Espirito Santo (2023)</li><li>Gersick et al. (1997, 1999)</li><li>Prados Quel (2007)</li><li>Belausteguigoitia (2017)</li></ul></div>
+<div class="card"><p class="tag">Decisiones: riqueza socioemocional y arraigo</p><ul class="list"><li>Gómez-Mejía et al. (2007)</li><li>Berrone et al. (2012)</li><li>Kellermanns et al. (2012)</li><li>López et al. (2023)</li><li>Granovetter (1985)</li><li>Aldrich y Cliff (2003)</li><li>Le Breton-Miller y Miller (2009)</li></ul></div>
+<div class="card"><p class="tag">Profesionalización y conflicto</p><ul class="list"><li>Hernández Fernández y Portillo Medina (2016)</li><li>Dekker et al. (2015)</li><li>Alderson (2015)</li></ul></div>
+<div class="card"><p class="tag">Caso, sector y normativa</p><ul class="list"><li>Confecciones Bellísima (2026a, 2026b, 2026c)</li><li>Ley 1258 de 2008 (SAS)</li><li>Ley 2466 de 2025 (reforma laboral)</li><li>Ley 2495 de 2025 (empresas familiares)</li><li>Decreto 1072 de 2015</li></ul></div>
+</div>
+<p class="small">Referencias completas en APA 7 en el documento escrito, capítulo 6.</p>
+</section>
+<section id="gracias" class="slide dark" data-transition="fade">
+<div class="seam"></div><svg class="needle" aria-label="" width="320" height="120" viewBox="0 0 320 120"><path d="M8 96 C 70 30, 140 118, 226 50" fill="none" stroke="#E3A9C1" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round"/><line x1="222" y1="54" x2="312" y2="16" stroke="#B9A8B4" stroke-width="5" stroke-linecap="round"/><ellipse cx="232" cy="50" rx="6" ry="2.5" fill="#2B1B2A" transform="rotate(-23 232 50)"/></svg>
+<p class="eyebrow rise">Confecciones Bellísima 2.0</p>
+<div class="spacer"></div>
+<h1 class="cover-title rise d1">Gracias</h1>
+<p class="cover-sub rise d2">¿Preguntas?</p>
+<div class="spacer"></div>
+<div class="team rise d3">
+<p><b>Isaac Victoria</b>El caso</p>
+<p><b>José Manuel Hurtado</b>Estado actual</p>
+<p><b>Isaac Santana</b>Propuesta de mejora</p>
+<p><b>Samuel Torres Cabezas</b>Conclusiones</p>
+</div>
+<p class="cover-foot rise d4">Dirección de Empresas Familiares · Universidad del Valle · 1 de diciembre de 2026</p>
+</section>
+</div></div>
+<div id="notes" aria-live="polite"></div>
+<nav id="bar" aria-label="Controles de la presentación">
+<button id="prev" aria-label="Anterior">◀</button><span id="count"></span><button id="next" aria-label="Siguiente">▶</button>
+<button id="toc" title="Tabla de contenido (I)">Índice</button><button id="nbtn" title="Notas del orador (N)">Notas</button><button id="fs" title="Pantalla completa (F)">Pantalla completa</button>
+</nav>
+<script type="application/json" id="notes-data">{"cover": "ISAAC VICTORIA · 0:00–0:30\n- Saludo y presentación del grupo: nombrar a los cuatro integrantes y qué presentará cada uno (están en la parte baja de la diapositiva).\n- Una frase de enganche: «Vamos a contarles cómo una empresa de fajas que lleva 17 años vendiendo descubrió en 2024 que no era rentable, y qué necesita para dar el siguiente paso».\n- Recordar: cámaras encendidas, hablar mirando a la cámara, no leer.", "agenda": "ISAAC VICTORIA · 10 segundos\n- Mostrar el recorrido en una frase: «Primero el caso, luego el diagnóstico, la propuesta y las conclusiones; unos 19 minutos en total».\n- Si el profesor pregunta por una parte específica, usar el número de diapositiva para ubicarla en la vista de cuadrícula o en las miniaturas.", "empresa": "ISAAC VICTORIA · 0:30–1:30 (1 min)\n- Qué es la empresa: microempresa de Cali que diseña, confecciona y vende fajas y prendas de control. Producción por módulos (powernet, látex, corte, armado, calidad). Venta digital: Mercado Libre 50 %, Venndelo y mayoristas 20 % cada uno, Dropi 10 %.\n- Cada clic revela un hito. Contar la historia en una frase por hito; el de 2024 es el gancho para el diagnóstico de José Manuel.\n- Contexto del sector en una línea: Colombia es el segundo exportador mundial de fajas y el Valle del Cauca es uno de sus centros.", "familiar": "ISAAC VICTORIA · 1:30–2:45 (1 min 15 s)\n- Un clic por tarjeta. No definir teóricamente qué es una empresa familiar: el profesor pidió aplicar los elementos al caso.\n- Propiedad: subrayar que el 50/50 es un acuerdo de palabra; la empresa opera como persona natural (esto lo retoma Isaac Santana en el hilo 5).\n- Relevo: la frase de la administradora fue «nuestros hijos, no hemos pensado un plazo».\n- Cerrar con la banda: la superposición de los tres círculos es típica de primera generación.", "fases": "ISAAC VICTORIA · 2:45–3:45 (1 min)\n- Explicar cada fase con la evidencia de la tarjeta, no con la teoría (Gersick et al., 1997, solo se nombra).\n- Clic para el ciclo vital: no es monoparental ni multiestructural; según la OMS está en extensión completa.\n- Idea puente: la familia está unida hoy, pero se acerca a una transición (viaje de 2027 y retiro), y las transiciones son los momentos de mayor riesgo. Eso hace pertinente el tema.", "pertinencia": "ISAAC VICTORIA · 3:45–4:30 (45 s)\n- Por qué elegimos profesionalización y por qué le importa a la audiencia: es el caso típico de una empresa que crece con la familia unida pero sin instrumentos formales.\n- La primera tarjeta la confirma la misma administradora: «el miedo al pago de prestaciones sociales e impuestos no nos deja avanzar».\n- La segunda conecta con el ciclo de vida: la transición ya tiene fecha.\n- La tercera da el porqué general. Pasar rápido a los objetivos.", "objetivos": "", "resultados": "JOSÉ MANUEL HURTADO · 5:15–7:00 (1 min 45 s)\n- Instrumento: cuestionario de 38 ítems en siete dimensiones (Belausteguigoitia, 2017; Dekker et al., 2015), escala de 1 a 5, respondido por Jessica Olmedo.\n- Lo que funciona: gestión de la familia (80 %) y gestión del negocio (76 %). Lo que no: gobierno con no familiares y sucesión (35 %), control financiero y descentralización (40 %).\n- Patrón: lo que depende de la confianza de la familia funciona; lo que exige instrumentos formales o terceros con voz casi no existe.\n- Limitación honesta: una sola respondiente, que leyó la escala como «sí» o «no» (por eso no hay ningún 2).", "precios": "JOSÉ MANUEL HURTADO · 7:00–8:30 (1 min 30 s)\n- Este hallazgo no salió de la escala, sino del segundo cuestionario: es el aporte propio del diagnóstico.\n- Un clic por etapa. Contarlo como historia: 15 años sin un procedimiento para fijar precios; el canal mayorista ocultaba la pérdida en Mercado Libre.\n- Lectura desde la teoría: la riqueza socioemocional explica por qué se evitó el desacuerdo (proteger la armonía y el control familiar).\n- Aprendizaje de la familia: ahora hace reuniones con agenda, definió funciones por escrito y buscó asesoría externa.", "fod": "JOSÉ MANUEL HURTADO · 8:30–10:15 (1 min 45 s)\n- Un clic por columna. Cada fortaleza y dificultad se relaciona con la profesionalización.\n- Conectar con los ciclos: en expansión y formalización se esperan sistemas formales, y no los hay; en la etapa de empresario controlador todo pasa por la pareja; la familia entra en una etapa centrífuga sin reglas de sucesión.\n- Cerrar con la síntesis: el camino no es reconstruir la unidad familiar, sino profesionalizar los sistemas. Entregar la palabra a Isaac Santana.", "puente": "ISAAC SANTANA · 10:15–11:45 (1 min 30 s)\n- Esta es la diapositiva clave para la rúbrica: la propuesta no surge de la nada, cada hilo nace de una dificultad del diagnóstico y de la etapa del ciclo en que está la empresa o la familia.\n- Recorrer las filas rápido, enfatizando tres: el hilo 1 (nace del conflicto de precios), el 3 (el viaje a Ecuador es el primer ensayo real de delegación) y el 7 (el obstáculo que la propia empresa señaló).\n- Principio: gradualidad. Se profesionalizan los sistemas sin romper la unidad familiar (Belausteguigoitia, 2017).", "hilo1": "ISAAC SANTANA · hilo 1 de 7 (unos 15 segundos)\n- Nace del conflicto de precios: durante quince años se fijaron precios sin conocer el costo de cada prenda. Con las fichas de costeo que ya existen basta una hoja de cálculo para fijar el margen mínimo por canal, descontando las comisiones de Mercado Libre, Dropi y Venndelo.\n- No leer la ficha: decir en una frase qué resuelve y pasar al siguiente hilo.", "hilo2": "ISAAC SANTANA · hilo 2 de 7 (unos 15 segundos)\n- Es un consejo asesor y no una junta directiva, por respeto al deseo de control de la familia (riqueza socioemocional). El caso de los precios muestra el valor de un tercero: fueron los asesores externos quienes aportaron el dato del costo real.\n- No leer la ficha: decir en una frase qué resuelve y pasar al siguiente hilo.", "hilo3": "ISAAC SANTANA · hilo 3 de 7 (unos 15 segundos)\n- Ejemplo: la supervisora aprueba compras menores de insumos y Valentina ajusta precios dentro del margen mínimo. El viaje a Ecuador en 2027 es el primer ensayo real de delegación (crisis de autonomía de Greiner).\n- No leer la ficha: decir en una frase qué resuelve y pasar al siguiente hilo.", "hilo4": "ISAAC SANTANA · hilo 4 de 7 (unos 15 segundos)\n- La familia pasa a la etapa de plataforma de colocación: primero hay que conocer el interés de Valentina y Sebastián antes de asignarles un papel. Las reglas se acuerdan mejor ahora, mientras hay armonía.\n- No leer la ficha: decir en una frase qué resuelve y pasar al siguiente hilo.", "hilo5": "ISAAC SANTANA · hilo 5 de 7 (unos 15 segundos)\n- La SAS separa el patrimonio familiar del de la empresa (Ley 1258 de 2008) y deja por escrito cuántas acciones tiene cada socio. No borra las obligaciones laborales pasadas, por eso se constituye con la nómina ya formalizada (hilo 7).\n- No leer la ficha: decir en una frase qué resuelve y pasar al siguiente hilo.", "hilo6": "ISAAC SANTANA · hilo 6 de 7 (unos 15 segundos)\n- Se aplica de inmediato al ajuste de precios: la preocupación de William por no perder clientes y la de Jessica por la rentabilidad se integran, por ejemplo, en un aumento gradual por canal. Luego queda como cláusula del protocolo familiar.\n- No leer la ficha: decir en una frase qué resuelve y pasar al siguiente hilo.", "hilo7": "ISAAC SANTANA · hilo 7 de 7 (unos 15 segundos)\n- Es el obstáculo que la propia empresa señaló. Costo estimado: cerca de $52,2 millones adicionales al año para seis colaboradores, financiados con el margen de la nueva política de precios y, si aplica, con CREA EMPLEO. Es una obligación legal: la gradualidad está en la preparación, no en el cumplimiento.\n- No leer la ficha: decir en una frase qué resuelve y pasar al siguiente hilo.", "implementacion": "ISAAC SANTANA · 13:30–15:00 (1 min 30 s)\n- Recursos: los hilos 2, 3 y 6 cuestan sobre todo tiempo de la familia; el gasto se concentra en el control financiero y en la formalización laboral.\n- El cálculo del hilo 7 supone salario mínimo de 2026 ($1.750.905) más auxilio de transporte; un trabajador formal cuesta cerca de $2,72 millones al mes. Es un supuesto: debe ajustarse con los pagos reales.\n- Un clic por fase. Insistir en la gradualidad: de lo más sencillo a lo más complejo, sin invadir la dinámica familiar.\n- Entregar la palabra a Samuel.", "aprendizajes": "SAMUEL TORRES · 15:00–16:30 (1 min 30 s)\n- Las conclusiones valen el 20 %: no correr aquí.\n- Un clic por aprendizaje, cada uno en una o dos frases propias.\n- Cerrar con la banda: es la idea que conecta familia y profesionalización.\n- Aprendizaje metodológico, si hay tiempo: un cuestionario con una sola respuesta debe complementarse con entrevistas a varios actores.", "futuro": "SAMUEL TORRES · 16:30–17:45 (1 min 15 s)\n- Un clic por escenario. Mensaje: la profesionalización tendrá que hacerse; la pregunta es si la hace esta generación, con tiempo, o la siguiente, en medio de una crisis.\n- Apoyo teórico breve: las transiciones no planeadas son los momentos de mayor vulnerabilidad (Gersick et al., 1999).", "lecciones": "SAMUEL TORRES · 17:45–19:00 (1 min 15 s)\n- Un clic por lección; la frase final es el cierre de todo el grupo.\n- Pasar rápido por la bibliografía y cerrar en la diapositiva de agradecimiento. Quedan cerca de 60 segundos de margen antes del límite de 20 minutos.", "bibliografia": "SAMUEL TORRES · solo se muestra unos segundos, o si el profesor pregunta por las fuentes.\n- 17 fuentes académicas, nueve de ellas artículos en inglés de revistas reconocidas.\n- La lista completa, con DOI, está en el capítulo 6 del documento escrito.", "gracias": "SAMUEL TORRES · cierre\n- Agradecer en nombre del grupo y abrir preguntas.\n- Si preguntan algo de una parte específica, responde quien la presentó.\n- Si el profesor pregunta por el uso de IA: el documento lo declara en su nota final; el análisis, los datos y las decisiones fueron del equipo."}</script>
+<script>
+{
+const stage=document.getElementById('stage');
+const slides=[...stage.querySelectorAll(':scope>section.slide')];
+const ids=slides.map(s=>s.id);
+const notes=JSON.parse(document.getElementById('notes-data').textContent);
+const bar=document.getElementById('bar'), count=document.getElementById('count'), notesEl=document.getElementById('notes'), prog=document.getElementById('progress');
+let cur=-1;
+function fit(){const s=Math.min(innerWidth/1920,(innerHeight-68)/1080);stage.style.transform='translate(-50%,-50%) scale('+s+')';}
+function frags(sl){return [...sl.querySelectorAll('.fragment')];}
+function show(i,fromBack){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  if(cur>=0) slides[cur].classList.remove('on');
+  const sl=slides[i];
+  frags(sl).forEach(f=>{f.classList.toggle('visible',!!fromBack);f.classList.remove('current-fragment');});
+  sl.classList.add('on'); cur=i;
+  count.textContent=(i+1)+' / '+slides.length;
+  prog.style.width=((i+1)/slides.length*100)+'%';
+  const n=notes[ids[i]]||'Sin notas para esta diapositiva.';
+  notesEl.innerHTML='';const b=document.createElement('b');b.textContent='Notas · diapositiva '+(i+1);notesEl.append(b,document.createTextNode(n));
+  try{history.replaceState(null,'','#'+ids[i]);}catch(e){}
+}
+function next(){const f=frags(slides[cur]).filter(x=>!x.classList.contains('visible'));
+  if(f.length){frags(slides[cur]).forEach(x=>x.classList.remove('current-fragment'));f[0].classList.add('visible','current-fragment');return;}
+  if(cur<slides.length-1) show(cur+1,false);}
+function prev(){const v=frags(slides[cur]).filter(x=>x.classList.contains('visible'));
+  if(v.length){const l=v[v.length-1];l.classList.remove('visible','current-fragment');return;}
+  if(cur>0) show(cur-1,true);}
+function goId(id){const i=ids.indexOf(id);if(i>=0)show(i,false);}
+async function full(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){}}
+document.getElementById('prev').addEventListener('click',prev);
+document.getElementById('next').addEventListener('click',next);
+document.getElementById('toc').addEventListener('click',()=>goId('agenda'));
+document.getElementById('nbtn').addEventListener('click',()=>notesEl.classList.toggle('show'));
+document.getElementById('fs').addEventListener('click',full);
+stage.addEventListener('click',e=>{const a=e.target.closest('a.go');if(a){e.preventDefault();goId(a.getAttribute('href').slice(1));}});
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&id!==ids[cur])goId(id);});
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key;
+  if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();prev();}
+  else if(k==='Home'){show(0,false);}else if(k==='End'){show(slides.length-1,false);}
+  else if(k==='n'||k==='N'){notesEl.classList.toggle('show');}
+  else if(k==='i'||k==='I'){goId('agenda');}
+  else if(k==='f'||k==='F'){full();}});
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)(d<0?next:prev)();tx=null;});
+let t;function wake(){bar.classList.remove('idle');clearTimeout(t);t=setTimeout(()=>{if(!bar.matches(':hover'))bar.classList.add('idle');},2500);}
+addEventListener('mousemove',wake);addEventListener('keydown',wake);
+addEventListener('resize',fit);fit();
+const start=ids.indexOf(location.hash.slice(1));show(start>=0?start:0,false);wake();
+}
+</script>
+</body></html>
