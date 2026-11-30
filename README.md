@@ -7,7 +7,7 @@ Profesor: Juan David Peláez León, PhD. Entrega: 1 de diciembre de 2026.
 
 ## Contenido
 
-- `Trabajo_Final_Confecciones_Bellisima_14.docx`: documento escrito. Diagnóstico de la profesionalización de la empresa familiar Confecciones Bellísima (Fajas Bellísima, Cali) y propuesta de mejora en siete hilos.
+- `Trabajo_Final_Confecciones_Bellisima_15.docx`: documento escrito. Diagnóstico de la profesionalización de la empresa familiar Confecciones Bellísima (Fajas Bellísima, Cali) y propuesta de mejora en siete hilos.
 - `presentacion/index.html`: presentación interactiva de la sustentación. Se abre en cualquier navegador; debe quedar junto a `logro.jpg`.
 
 - `guion/Guion_Sustentacion_Confecciones_Bellisima.pdf`: guion de 20 minutos, 5 por integrante.
